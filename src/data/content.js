@@ -2,7 +2,7 @@ export const PROFILE = {
   fullName: 'Zaki Mirza Victory',
   nickname: 'Zakim',
   email: 'zakimirzavictory@gmail.com',
-  photo: '/zakim-cutout.png',
+  photo: '/zakim-image-2.jpeg',
   location: {
     city: 'MADIUN',
     region: 'EAST JAVA, ID',
@@ -18,6 +18,30 @@ export const PROFILE = {
   articleUrl:
     'https://maalislamjoresan.sch.id/2025/03/19/membanggakan-20-siswa-ma-al-islam-joresan-lulus-masuk-ptn-melalui-jalur-snbp-2025/',
 };
+
+export const POLAROID_PHOTOS = [
+  {
+    src: '/zakim-image-tambahan.jpeg',
+    alt: 'Zakim on stage at Politeknik Negeri Madiun',
+    caption: 'on stage <3',
+    objectPosition: 'object-[50%_18%]',
+    tilt: '-rotate-3 md:-rotate-6 hover:rotate-0',
+  },
+  {
+    src: '/zakim-image-tambahan2.jpeg',
+    alt: 'Zakim in TRPL Politeknik Negeri Madiun uniform',
+    caption: 'trpl days',
+    objectPosition: 'object-[64%_16%]',
+    tilt: 'rotate-2 hover:rotate-0',
+  },
+  {
+    src: '/zakim-image-tambahan-3.jpeg',
+    alt: 'Zakim graduation moment at MA Al-Islam Joresan',
+    caption: 'grad day ★',
+    objectPosition: 'object-[56%_20%]',
+    tilt: '-rotate-2 md:-rotate-3 hover:rotate-0',
+  },
+];
 
 /* Compact square app-style tool tiles inspired by editorial studio sheets */
 export const TOOL_TILES = [

@@ -14,7 +14,7 @@ import {
 } from './components/Icons';
 import Preloader from './components/Preloader';
 import Reveal from './components/Reveal';
-import { CONTENT, PROFILE, REPOS, TOOL_TILES } from './data/content';
+import { CONTENT, POLAROID_PHOTOS, PROFILE, REPOS, TOOL_TILES } from './data/content';
 
 function useWibTime() {
   const [time, setTime] = useState('');
@@ -97,9 +97,6 @@ export default function App() {
     }
   };
 
-  const polaroidRotations = ['-rotate-2 hover:rotate-0', 'rotate-1 hover:rotate-0', '-rotate-1 hover:rotate-0'];
-  const polaroidColors = ['bg-[#FFBF46]', 'bg-[#8ACB88]', 'bg-[#648381] text-[#E4FDE1]'];
-
   return (
     <div className="relative min-h-screen bg-[#E4FDE1] bg-graph-paper text-[#26262C] selection:bg-[#FFBF46] selection:text-[#26262C] dark:bg-[#24242B] dark:text-[#E4FDE1]">
       {loading && <Preloader t={t.loader} onDone={() => setLoading(false)} />}
@@ -178,34 +175,34 @@ export default function App() {
       {/* SECTION 1: EDITORIAL STUDIO SHEET (Inspired by Kevin Luna Reference) */}
       <main id="sheet" className="mx-auto max-w-6xl px-5 pb-12 pt-8 sm:px-8 sm:pt-12">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-10">
-          {/* LEFT COLUMN: Free-Floating Cutout Portrait (No Box, Organic Sticker Outline!) */}
+          {/* LEFT COLUMN: Clean Uncropped Portrait in Editorial Sticker Frame */}
           <Reveal variant="left" className="relative lg:col-span-4">
-            <div className="relative mx-auto flex max-w-sm flex-col items-center lg:mx-0">
-              {/* Transparent PNG Cutout with Organic Sunflower Gold Silhouette Outline */}
-              <div className="relative w-full">
+            <div className="relative mx-auto max-w-sm lg:mx-0">
+              <div className="sticker-frame relative aspect-[3/4] overflow-hidden rounded-2xl border-[3px] border-[#26262C] bg-[#575761] dark:border-[#E4FDE1]">
                 <img
                   src={PROFILE.photo}
                   alt="Zaki Mirza Victory (Zakim)"
-                  className="cutout-sticker mx-auto w-full max-w-[340px] select-none object-contain transition-transform duration-500 ease-out hover:scale-[1.03] lg:max-w-none"
+                  className="h-full w-full object-cover object-center transition-transform duration-500 ease-out hover:scale-[1.04]"
                 />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#26262C]/75 via-transparent to-transparent" />
 
                 {/* Bottom-left Stacked Wordmark (like "kev luna / design studio") */}
-                <div className="pointer-events-none absolute bottom-3 left-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] sm:left-3">
-                  <p className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none tracking-tight text-white">
+                <div className="pointer-events-none absolute bottom-4 left-4 text-white">
+                  <p className="font-[family-name:var(--font-display)] text-2xl font-bold leading-none tracking-tight">
                     zakim
                   </p>
-                  <p className="font-[family-name:var(--font-display)] text-xl font-bold leading-none text-[#FFBF46]">
+                  <p className="font-[family-name:var(--font-display)] text-lg font-bold leading-none text-[#FFBF46]">
                     victory
                   </p>
-                  <p className="mt-1 font-mono text-[10px] font-bold tracking-widest text-[#E4FDE1] uppercase">
+                  <p className="mt-1 font-mono text-[10px] tracking-widest text-[#E4FDE1]/90 uppercase">
                     {t.hero.studioSub}
                   </p>
                 </div>
+              </div>
 
-                {/* Tilted "DIBUAT OLEH ZAKIM" Stamp (like "HECHO POR KEV") */}
-                <div className="stamp-box absolute bottom-6 -right-1 rotate-[-3deg] border-2 border-[#26262C] bg-[#FAFDF9] px-3 py-1 font-mono text-[11px] font-bold tracking-widest text-[#26262C] sm:-right-4 dark:border-[#FFBF46] dark:bg-[#24242B] dark:text-[#FFBF46]">
-                  {t.hero.madeBy}
-                </div>
+              {/* Tilted "DIBUAT OLEH ZAKIM" Stamp (like "HECHO POR KEV") */}
+              <div className="stamp-box absolute -bottom-4 -right-2 rotate-[-3deg] border-2 border-[#26262C] bg-[#FAFDF9] px-3.5 py-1.5 font-mono text-xs font-bold tracking-widest text-[#26262C] dark:border-[#FFBF46] dark:bg-[#24242B] dark:text-[#FFBF46]">
+                {t.hero.madeBy}
               </div>
             </div>
           </Reveal>
@@ -403,41 +400,32 @@ export default function App() {
                 </div>
               </Reveal>
             </div>
+            {/* 3 TILTED REAL POLAROID PHOTOS (Directly under the 3-column info, just like reference!) */}
+            <div className="mt-10 grid grid-cols-1 gap-6 px-2 sm:grid-cols-3 sm:gap-4 sm:px-0">
+              {POLAROID_PHOTOS.map((photo, idx) => (
+                <Reveal key={photo.src} variant="pop" delay={idx * 130}>
+                  <figure
+                    className={[
+                      'polaroid-shadow relative rounded-sm bg-[#FAFDF9] p-2.5 pb-4 transition-all duration-300 ease-out hover:z-20 hover:scale-105 dark:bg-[#F3F6F1]',
+                      photo.tilt,
+                    ].join(' ')}
+                  >
+                    <div className="aspect-[4/4.2] w-full overflow-hidden bg-[#575761]/20">
+                      <img
+                        src={photo.src}
+                        alt={photo.alt}
+                        loading="lazy"
+                        className={`h-full w-full object-cover ${photo.objectPosition}`}
+                      />
+                    </div>
+                    <figcaption className="mt-2.5 text-center font-[family-name:var(--font-hand)] text-2xl font-bold leading-none text-[#26262C]">
+                      {photo.caption}
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
-
-        {/* TILTED POLAROID SCRAPBOOK STRIP (Noticeable Scroll-to-Reveal!) */}
-        <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-3">
-          {t.polaroids.map((card, idx) => (
-            <Reveal key={card.label} variant="pop" delay={idx * 120}>
-              <div
-                className={[
-                  'polaroid-shadow rounded-xl border-2 border-[#575761]/45 bg-white p-3.5 pb-4 transition-transform duration-300 dark:border-[#648381]/60 dark:bg-[#2E2E36]',
-                  polaroidRotations[idx],
-                ].join(' ')}
-              >
-                <div
-                  className={[
-                    'flex h-28 flex-col justify-between rounded-lg p-3.5',
-                    polaroidColors[idx],
-                  ].join(' ')}
-                >
-                  <span className="font-mono text-[10px] font-extrabold tracking-widest uppercase opacity-80">
-                    {card.label}
-                  </span>
-                  <div>
-                    <p className="font-[family-name:var(--font-display)] text-base font-bold leading-tight">
-                      {card.title}
-                    </p>
-                    <p className="mt-0.5 text-xs opacity-85">{card.sub}</p>
-                  </div>
-                </div>
-                <p className="mt-2.5 text-center font-[family-name:var(--font-hand)] text-2xl font-bold text-[#26262C] dark:text-[#FFBF46]">
-                  {card.caption}
-                </p>
-              </div>
-            </Reveal>
-          ))}
         </div>
       </main>
 
