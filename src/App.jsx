@@ -272,7 +272,7 @@ export default function App() {
 
           {/* ROW 1B: 3:4 Portrait Photo Card */}
           <BentoCard
-            delay={80}
+            delay={100}
             noPadding
             className="relative aspect-[3/4] min-h-[340px] lg:col-span-4 lg:aspect-auto lg:h-full"
           >
@@ -302,7 +302,7 @@ export default function App() {
 
           {/* ROW 2A: Featured In Media / SNBP Achievement Card */}
           <BentoCard
-            delay={140}
+            delay={0}
             className="relative flex flex-col justify-between bg-gradient-to-br from-indigo-50/90 via-white to-violet-50/70 dark:from-indigo-950/40 dark:via-[#121216] dark:to-violet-950/30 lg:col-span-5"
           >
             <div>
@@ -342,7 +342,7 @@ export default function App() {
           </BentoCard>
 
           {/* ROW 2B: Education & Organization Journey */}
-          <BentoCard id="journey" delay={200} className="lg:col-span-7">
+          <BentoCard id="journey" delay={100} className="lg:col-span-7">
             <p className="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               {t.journey.eyebrow}
             </p>
@@ -387,7 +387,7 @@ export default function App() {
           </BentoCard>
 
           {/* ROW 3A: Tech Stack & Currently Learning */}
-          <BentoCard delay={260} className="flex flex-col justify-between lg:col-span-5">
+          <BentoCard delay={0} className="flex flex-col justify-between lg:col-span-5">
             <div>
               <p className="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                 {t.skills.eyebrow}
@@ -430,7 +430,7 @@ export default function App() {
           </BentoCard>
 
           {/* ROW 3B: Code Lab / Building in Public */}
-          <BentoCard id="lab" delay={320} className="flex flex-col justify-between lg:col-span-7">
+          <BentoCard id="lab" delay={100} className="flex flex-col justify-between lg:col-span-7">
             <div>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -506,7 +506,7 @@ export default function App() {
           </BentoCard>
 
           {/* ROW 4: Full-Width Connect Bento Card */}
-          <BentoCard id="connect" delay={380} className="lg:col-span-12">
+          <BentoCard id="connect" delay={60} className="lg:col-span-12">
             <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
