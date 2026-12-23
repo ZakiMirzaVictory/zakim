@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckIcon, CopyIcon, SparklesIcon } from './Icons';
 
 const COMMANDS = {
@@ -148,7 +148,7 @@ function CodeRainCanvas({ active, burstSignal }) {
 }
 
 export default function SecretRoom({ lang, onClose }) {
-  // Phases: 'unlocking' (dramatic vault shutter + decrypt) -> 'open' -> 'closing'
+  // Phases: 'unlocking' -> 'open' -> 'closing' (shutters slam + seal HUD) -> 'poweroff' (CRT collapse)
   const [phase, setPhase] = useState('unlocking');
   const [decryptPct, setDecryptPct] = useState(0);
   const [lines, setLines] = useState([
@@ -165,11 +165,17 @@ export default function SecretRoom({ lang, onClose }) {
 
   const endRef = useRef(null);
   const inputRef = useRef(null);
+  const exitingRef = useRef(false);
 
-  const triggerExit = () => {
+  const triggerExit = useCallback(() => {
+    if (exitingRef.current) return;
+    exitingRef.current = true;
     setPhase('closing');
-    setTimeout(onClose, 380);
-  };
+    setTimeout(() => {
+      setPhase('poweroff');
+      setTimeout(onClose, 340);
+    }, 620);
+  }, [onClose]);
 
   // Cinematic 1.15s vault unlock sequence
   useEffect(() => {
@@ -213,7 +219,7 @@ export default function SecretRoom({ lang, onClose }) {
       document.body.style.overflow = '';
       clearInterval(interval);
     };
-  }, []);
+  }, [triggerExit]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -301,19 +307,19 @@ export default function SecretRoom({ lang, onClose }) {
       aria-label="Zakim Secret Vault"
       className={[
         'fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#14151A] text-[#E4FDE1]',
-        'transition-opacity duration-350 ease-out',
-        phase === 'closing' ? 'opacity-0 scale-[0.98]' : 'opacity-100 scale-100',
+        'transition-all duration-300 ease-[cubic-bezier(0.76,0,0.24,1)] will-change-transform',
+        phase === 'poweroff' ? 'scale-y-[0.015] scale-x-105 opacity-0 brightness-150' : 'scale-100 opacity-100',
       ].join(' ')}
     >
       {/* 60fps Live Matrix Code Rain + Confetti Canvas */}
       <CodeRainCanvas active={rainOn} burstSignal={burstSignal} />
 
-      {/* DRAMATIC DUAL BLAST-DOOR SHUTTER TRANSITION */}
+      {/* DRAMATIC DUAL BLAST-DOOR SHUTTER TRANSITION (Opens on entry, Slams shut on exit!) */}
       <div
         aria-hidden={phase === 'open'}
         className={[
           'pointer-events-none fixed inset-x-0 top-0 z-50 h-1/2 border-b-2 border-[#FFBF46] bg-[#14151A] bg-graph-paper',
-          'transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)]',
+          'transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)]',
           phase === 'open' ? '-translate-y-full' : 'translate-y-0',
         ].join(' ')}
       />
@@ -321,12 +327,12 @@ export default function SecretRoom({ lang, onClose }) {
         aria-hidden={phase === 'open'}
         className={[
           'pointer-events-none fixed inset-x-0 bottom-0 z-50 h-1/2 border-t-2 border-[#FFBF46] bg-[#14151A] bg-graph-paper',
-          'transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)]',
+          'transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)]',
           phase === 'open' ? 'translate-y-full' : 'translate-y-0',
         ].join(' ')}
       />
 
-      {/* Center Unlocking HUD Overlay (shown while shutters are closed) */}
+      {/* Center Unlocking HUD Overlay (shown while shutters are closed on entry) */}
       {phase === 'unlocking' && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center px-6">
           <div className="animate-glitch w-full max-w-md rounded-2xl border-2 border-[#FFBF46] bg-[#1A1C23]/95 p-6 text-center shadow-[0_0_50px_rgba(255,191,70,0.25)]">
@@ -345,6 +351,23 @@ export default function SecretRoom({ lang, onClose }) {
                 className="h-full rounded-full bg-gradient-to-r from-[#8ACB88] via-[#FFBF46] to-[#E4FDE1]"
               />
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Center Sealing / Lockdown HUD Overlay (shown when blast doors slam shut on exit!) */}
+      {(phase === 'closing' || phase === 'poweroff') && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center px-6">
+          <div className="animate-glitch w-full max-w-md rounded-2xl border-2 border-[#8ACB88] bg-[#1A1C23]/95 p-6 text-center shadow-[0_0_50px_rgba(138,203,136,0.25)]">
+            <span className="inline-block rounded-md bg-[#8ACB88] px-3 py-0.5 font-mono text-[11px] font-extrabold tracking-widest text-[#26262C]">
+              SESSION {formattedTimer} // LOGGED
+            </span>
+            <h2 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-[#FFBF46]">
+              VAULT SEALED
+            </h2>
+            <p className="mt-1 font-mono text-xs text-[#E4FDE1]">
+              {lang === 'id' ? 'KEMBALI KE PORTFOLIO UTAMA...' : 'RETURNING TO MAIN PORTFOLIO...'}
+            </p>
           </div>
         </div>
       )}
