@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import HorizontalShowcase from './components/HorizontalShowcase';
+import InteractivePortrait from './components/InteractivePortrait';
 import {
   ArrowUpRightIcon,
   CheckIcon,
@@ -110,10 +111,16 @@ export default function App() {
           <div className="flex items-center gap-3">
             <a
               href="#sheet"
-              className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-[#26262C] dark:text-[#E4FDE1]"
+              className="group/brand flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-[#26262C] dark:text-[#E4FDE1]"
             >
-              <span className="h-3 w-3 rounded-sm bg-[#FFBF46] ring-2 ring-[#26262C] dark:ring-[#E4FDE1]" />
-              <span>zakim.</span>
+              <img
+                src="/favicon.svg"
+                alt="Zakim Logo"
+                className="h-7 w-7 rounded-lg transition-transform duration-300 group-hover/brand:-rotate-6 group-hover/brand:scale-110"
+              />
+              <span>
+                zakim<span className="text-[#FFBF46]">.</span>
+              </span>
             </a>
             <span className="hidden h-4 w-px bg-[#575761]/30 sm:block dark:bg-[#648381]/40" />
             <span className="hidden rounded-md border border-[#575761]/30 bg-[#E4FDE1] px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest text-[#575761] sm:inline-block dark:border-[#648381]/40 dark:bg-[#24242B] dark:text-[#8ACB88]">
@@ -201,42 +208,13 @@ export default function App() {
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-10">
           {/* LEFT COLUMN: Layered Editorial Portrait + Energetic Studio Vitals */}
           <Reveal variant="left" className="relative lg:col-span-4">
-            <div className="relative mx-auto max-w-sm lg:mx-0">
-              {/* Tilted decorative backing paper for tactile collage depth */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-1.5 -rotate-3 rounded-2xl border-2 border-dashed border-[#648381]/60 bg-[#8ACB88]/30 dark:bg-[#8ACB88]/10"
-              />
-
-              {/* Top-left Tilted Washi Tape Badge */}
-              <div className="stamp-box absolute -left-2 -top-3 z-20 -rotate-3 border-2 border-[#26262C] bg-[#8ACB88] px-3 py-0.5 font-mono text-[10px] font-extrabold tracking-widest text-[#26262C]">
-                {t.leftVitals.tape}
-              </div>
-
-              <div className="sticker-frame relative z-10 aspect-[3/4] overflow-hidden rounded-2xl border-[3px] border-[#26262C] bg-[#575761] dark:border-[#E4FDE1]">
-                <img
-                  src={PROFILE.photo}
-                  alt="Zaki Mirza Victory (Zakim)"
-                  className="h-full w-full object-cover object-center transition-transform duration-500 ease-out hover:scale-[1.04]"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#26262C]/75 via-transparent to-transparent" />
-
-                {/* Bottom-left Wordmark */}
-                <div className="pointer-events-none absolute bottom-4 left-4 text-white">
-                  <p className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none tracking-tight">
-                    zakim<span className="text-[#FFBF46]">.</span>
-                  </p>
-                  <p className="mt-1 font-mono text-[10px] tracking-widest text-[#E4FDE1]/90 uppercase">
-                    {t.hero.studioSub}
-                  </p>
-                </div>
-              </div>
-
-              {/* Tilted "DIBUAT OLEH ZAKIM" Stamp */}
-              <div className="stamp-box absolute -bottom-3 -right-2 z-20 rotate-[-3deg] border-2 border-[#26262C] bg-[#FAFDF9] px-3.5 py-1.5 font-mono text-xs font-bold tracking-widest text-[#26262C] dark:border-[#FFBF46] dark:bg-[#24242B] dark:text-[#FFBF46]">
-                {t.hero.madeBy}
-              </div>
-            </div>
+            <InteractivePortrait
+              photo={PROFILE.photo}
+              name="Zaki Mirza Victory (Zakim)"
+              tapeLabel={t.leftVitals.tape}
+              madeByLabel={t.hero.madeBy}
+              studioSub={t.hero.studioSub}
+            />
 
             {/* Energetic Editorial Vitals & Focus Ticket below photo */}
             <div className="mx-auto mt-8 max-w-sm space-y-3 lg:mx-0">
