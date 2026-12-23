@@ -164,7 +164,7 @@ export default function SecretRoom({ lang, onClose }) {
   const [burstSignal, setBurstSignal] = useState(0);
   const [secondsInVault, setSecondsInVault] = useState(0);
 
-  const endRef = useRef(null);
+  const logBoxRef = useRef(null);
   const inputRef = useRef(null);
   const exitingRef = useRef(false);
 
@@ -223,7 +223,10 @@ export default function SecretRoom({ lang, onClose }) {
   }, [triggerExit]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const box = logBoxRef.current;
+    if (box) {
+      box.scrollTop = box.scrollHeight;
+    }
   }, [lines]);
 
   const runCommand = (raw) => {
@@ -307,9 +310,10 @@ export default function SecretRoom({ lang, onClose }) {
       aria-modal="true"
       aria-label="Zakim Secret Vault"
       className={[
-        'fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#14151A] text-[#E4FDE1]',
-        'transition-all duration-300 ease-[cubic-bezier(0.76,0,0.24,1)] will-change-transform',
-        phase === 'poweroff' ? 'scale-y-[0.015] scale-x-105 opacity-0 brightness-150' : 'scale-100 opacity-100',
+        'fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#14151A] text-[#E4FDE1]',
+        phase === 'poweroff'
+          ? 'scale-y-[0.015] scale-x-105 opacity-0 brightness-150 transition-all duration-300 ease-[cubic-bezier(0.76,0,0.24,1)]'
+          : 'opacity-100',
       ].join(' ')}
     >
       {/* 60fps Live Matrix Code Rain + Confetti Canvas */}
@@ -426,8 +430,8 @@ export default function SecretRoom({ lang, onClose }) {
       {/* Main Bento Command Center */}
       <div
         className={[
-          'relative z-20 mx-auto w-full max-w-6xl flex-1 px-5 py-7 transition-all duration-700 ease-out',
-          phase === 'open' ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+          'relative z-20 mx-auto w-full max-w-6xl px-5 pb-14 pt-7 transition-opacity duration-500 ease-out',
+          phase === 'open' ? 'opacity-100' : 'opacity-0',
         ].join(' ')}
       >
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
@@ -563,7 +567,10 @@ export default function SecretRoom({ lang, onClose }) {
               </div>
 
               {/* Output Log */}
-              <div className="max-h-[320px] space-y-1.5 overflow-y-auto pr-1 leading-relaxed">
+              <div
+                ref={logBoxRef}
+                className="max-h-[320px] space-y-1.5 overflow-y-auto overscroll-contain pr-1 leading-relaxed"
+              >
                 {lines.map((line, i) => (
                   <p
                     key={i}
@@ -580,7 +587,6 @@ export default function SecretRoom({ lang, onClose }) {
                     {line}
                   </p>
                 ))}
-                <div ref={endRef} />
               </div>
             </div>
 
@@ -596,7 +602,6 @@ export default function SecretRoom({ lang, onClose }) {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder='type "help" or "party"...'
-                autoFocus
                 className="flex-1 bg-transparent text-[#E4FDE1] placeholder-[#648381] outline-none"
               />
               </form>
