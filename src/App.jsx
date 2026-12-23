@@ -175,13 +175,10 @@ export default function App() {
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#26262C]/75 via-transparent to-transparent" />
 
-                {/* Bottom-left Stacked Wordmark (like "kev luna / design studio") */}
+                {/* Bottom-left Wordmark */}
                 <div className="pointer-events-none absolute bottom-4 left-4 text-white">
-                  <p className="font-[family-name:var(--font-display)] text-2xl font-bold leading-none tracking-tight">
-                    zakim
-                  </p>
-                  <p className="font-[family-name:var(--font-display)] text-lg font-bold leading-none text-[#FFBF46]">
-                    victory
+                  <p className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none tracking-tight">
+                    zakim<span className="text-[#FFBF46]">.</span>
                   </p>
                   <p className="mt-1 font-mono text-[10px] tracking-widest text-[#E4FDE1]/90 uppercase">
                     {t.hero.studioSub}
