@@ -1,7 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRightIcon, MailIcon, SparklesIcon } from './Icons';
+import { AwardIcon, SparklesIcon } from './Icons';
 
 const GRID_SIZE = 12; // 4 x 3 commit grid
+const DEFAULT_LEADERBOARD = [
+  { id: 'seed-1', name: 'ZAKIM', score: 19, rank: '10X COMMITTER' },
+  { id: 'seed-2', name: 'TRPL_BOT', score: 12, rank: 'CODE BUILDER' },
+  { id: 'seed-3', name: 'GUEST_01', score: 8, rank: 'CODE BUILDER' },
+];
+
+function getRank(pts) {
+  if (pts >= 22) return 'GITHUB LEGEND';
+  if (pts >= 14) return '10X COMMITTER';
+  if (pts >= 7) return 'CODE BUILDER';
+  return 'ROOKIE HUNTER';
+}
 
 export default function SecretPlayground({ lang, onBurst, onLog }) {
   // Mini-game: Catch the Green Commit (15s reflex arcade)
@@ -10,13 +22,26 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
   const [score, setScore] = useState(0);
   const [highScore, setHighScore] = useState(() => {
     try {
-      return Number(localStorage.getItem('zakim-vault-highscore') || 0);
+      return Number(localStorage.getItem('zakim-vault-highscore') || 19);
     } catch {
-      return 0;
+      return 19;
     }
   });
   const [activeCell, setActiveCell] = useState({ idx: -1, golden: false });
   const [finished, setFinished] = useState(false);
+
+  // Leaderboard with name input
+  const [leaderboard, setLeaderboard] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('zakim-vault-leaderboard') || 'null');
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+    } catch {
+      // ignore
+    }
+    return DEFAULT_LEADERBOARD;
+  });
+  const [playerName, setPlayerName] = useState('');
+  const [scoreSaved, setScoreSaved] = useState(false);
 
   // Interactive Secret Stamp Reactions
   const [reactions, setReactions] = useState(() => {
@@ -32,10 +57,9 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
 
   const stepRef = useRef(0);
 
-  // Spawn next commit tile deterministically-ish via step counter + timestamp
   const spawnTile = (prevIdx) => {
     stepRef.current += 1;
-    let next = (stepRef.current * 5 + Date.now()) % GRID_SIZE;
+    let next = (stepRef.current * 5 + 3) % GRID_SIZE;
     if (next === prevIdx) next = (next + 3) % GRID_SIZE;
     const golden = stepRef.current % 4 === 0;
     setActiveCell({ idx: next, golden });
@@ -44,26 +68,29 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
   // Countdown timer
   useEffect(() => {
     if (!playing) return;
-    if (timeLeft <= 0) {
-      setPlaying(false);
-      setActiveCell({ idx: -1, golden: false });
-      setFinished(true);
-      if (score > highScore) {
-        setHighScore(score);
-        try {
-          localStorage.setItem('zakim-vault-highscore', String(score));
-        } catch {
-          // ignore
+    const timer = setTimeout(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          setPlaying(false);
+          setActiveCell({ idx: -1, golden: false });
+          setFinished(true);
+          if (score > highScore) {
+            setHighScore(score);
+            try {
+              localStorage.setItem('zakim-vault-highscore', String(score));
+            } catch {
+              // ignore
+            }
+            onBurst?.();
+            onLog?.(`> NEW HIGH SCORE IN COMMIT ARCADE: ${score} PTS!`);
+          } else {
+            onLog?.(`> Commit Arcade finished — Score: ${score} PTS.`);
+          }
+          return 0;
         }
-        onBurst?.();
-        onLog?.(`> NEW HIGH SCORE IN COMMIT ARCADE: ${score} PTS!`);
-      } else {
-        onLog?.(`> Commit Arcade finished — Score: ${score} PTS.`);
-      }
-      return;
-    }
-
-    const timer = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
+        return prev - 1;
+      });
+    }, 1000);
     return () => clearTimeout(timer);
   }, [playing, timeLeft, score, highScore, onBurst, onLog]);
 
@@ -73,7 +100,7 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
     const mover = setInterval(() => {
       setActiveCell((prev) => {
         stepRef.current += 1;
-        let next = (stepRef.current * 7 + Date.now()) % GRID_SIZE;
+        let next = (stepRef.current * 7 + prev.idx + 2) % GRID_SIZE;
         if (next === prev.idx) next = (next + 5) % GRID_SIZE;
         return { idx: next, golden: stepRef.current % 4 === 0 };
       });
@@ -85,6 +112,7 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
     setScore(0);
     setTimeLeft(15);
     setFinished(false);
+    setScoreSaved(false);
     setPlaying(true);
     spawnTile(-1);
   };
@@ -95,6 +123,34 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
     setScore((s) => s + pts);
     if (activeCell.golden) onBurst?.();
     spawnTile(idx);
+  };
+
+  const handleSaveScore = (e) => {
+    e.preventDefault();
+    const cleaned = playerName.trim().slice(0, 14).toUpperCase();
+    if (!cleaned || scoreSaved) return;
+
+    const entry = {
+      id: `${cleaned}-${score}-${leaderboard.length}`,
+      name: cleaned,
+      score,
+      rank: getRank(score),
+    };
+
+    const updated = [...leaderboard, entry]
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6);
+
+    setLeaderboard(updated);
+    setScoreSaved(true);
+    setPlayerName('');
+    try {
+      localStorage.setItem('zakim-vault-leaderboard', JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+    onBurst?.();
+    onLog?.(`> LEADERBOARD UPDATED: ${cleaned} scored ${score} PTS (${entry.rank})!`);
   };
 
   const handleStamp = (key, label) => {
@@ -113,17 +169,7 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
     setTimeout(() => setStampedKey(null), 500);
   };
 
-  const rankLabel =
-    score >= 22
-      ? 'GITHUB LEGEND'
-      : score >= 14
-        ? '10X COMMITTER'
-        : score >= 7
-          ? 'CODE BUILDER'
-          : 'ROOKIE HUNTER';
-
-  const vipMailto =
-    'mailto:zakimirzavictory@gmail.com?subject=I%20Unlocked%20Your%20Secret%20Vault!&body=Hey%20Zakim%2C%0A%0AI%20cracked%20the%2001-03-05-02%20Polaroid%20Easter%20Egg%20on%20your%20portfolio!';
+  const rankLabel = getRank(score);
 
   return (
     <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -154,8 +200,8 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
 
         <p className="mt-2 font-mono text-[11px] text-[#A9C0BE]">
           {lang === 'id'
-            ? 'Klik kotak hijau (+1) & kotak emas (+3) secepat mungkin dalam 15 detik.'
-            : 'Tap glowing green commits (+1) & golden commits (+3) as fast as you can in 15s.'}
+            ? 'Klik kotak hijau (+1) & kotak emas (+3) secepat mungkin dalam 15 detik, lalu simpan namamu ke Leaderboard!'
+            : 'Tap glowing green commits (+1) & golden commits (+3) in 15s, then submit your name to the Leaderboard!'}
         </p>
 
         {/* 4x3 Contribution Arcade Grid */}
@@ -183,7 +229,7 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
           })}
         </div>
 
-        {/* Game Controls & Result Banner */}
+        {/* Controls & Rank */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
@@ -193,9 +239,7 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
             <SparklesIcon className="h-3.5 w-3.5" />
             <span>
               {playing
-                ? lang === 'id'
-                  ? 'Restart 15s'
-                  : 'Restart 15s'
+                ? 'Restart 15s'
                 : finished
                   ? lang === 'id'
                     ? 'Main Lagi'
@@ -212,28 +256,104 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
             </div>
           )}
         </div>
+
+        {/* Name Input Form to Submit Score to Leaderboard */}
+        {finished && score > 0 && !scoreSaved && (
+          <form
+            onSubmit={handleSaveScore}
+            className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-[#8ACB88]/70 bg-[#121318] p-3"
+          >
+            <input
+              type="text"
+              maxLength={14}
+              value={playerName}
+              onChange={(e) => setPlayerName(e.target.value)}
+              placeholder={lang === 'id' ? 'Masukkan namamu...' : 'Enter your name...'}
+              className="min-w-[160px] flex-1 rounded-lg border border-[#648381]/60 bg-[#1A1C24] px-3 py-1.5 font-mono text-xs font-bold uppercase text-[#E4FDE1] placeholder-[#648381] outline-none focus:border-[#FFBF46]"
+            />
+            <button
+              type="submit"
+              disabled={!playerName.trim()}
+              className="cursor-pointer rounded-lg bg-[#8ACB88] px-3.5 py-1.5 font-mono text-xs font-extrabold text-[#26262C] transition-colors hover:bg-[#FFBF46] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {lang === 'id' ? 'Simpan Skor' : 'Save Score'}
+            </button>
+          </form>
+        )}
+
+        {scoreSaved && (
+          <p className="mt-3 font-mono text-xs font-bold text-[#8ACB88]">
+            {lang === 'id'
+              ? '✓ Skor berhasil masuk Leaderboard!'
+              : '✓ Score saved to the Leaderboard!'}
+          </p>
+        )}
       </section>
 
-      {/* RIGHT: Secret Stamp Wall + VIP Recruiter / Friend Pass */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border-2 border-[#648381]/60 bg-[#1A1C24]/95 p-5 shadow-[0_16px_40px_rgba(0,0,0,0.45)] lg:col-span-5">
+      {/* RIGHT: Vault Leaderboard + Compact Secret Stamp Wall */}
+      <section className="flex flex-col justify-between gap-5 rounded-2xl border-2 border-[#FFBF46]/60 bg-[#1A1C24]/95 p-5 shadow-[0_16px_40px_rgba(0,0,0,0.45)] lg:col-span-5">
+        {/* Leaderboard */}
         <div>
-          <span className="inline-block rounded-md bg-[#648381] px-2 py-0.5 font-mono text-[10px] font-extrabold tracking-widest text-[#E4FDE1]">
-            SECRET WALL // LEAVE A STAMP
-          </span>
-          <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-xl font-bold text-[#E4FDE1]">
-            {lang === 'id' ? 'Tinggalkan Jejak di Vault' : 'Leave Your Mark'}
-          </h3>
-          <p className="mt-1 text-xs text-[#A9C0BE]">
-            {lang === 'id'
-              ? 'Klik stempel di bawah buat kasih reaksi — tiap klik langsung tercatat di terminal!'
-              : 'Tap any stamp below to react — every click logs live into the terminal!'}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <span className="inline-flex items-center gap-1 rounded-md bg-[#FFBF46] px-2 py-0.5 font-mono text-[10px] font-extrabold tracking-widest text-[#26262C]">
+                <AwardIcon className="h-3 w-3" />
+                TOP COMMITTERS
+              </span>
+              <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-xl font-bold text-[#E4FDE1]">
+                {lang === 'id' ? 'Leaderboard Vault' : 'Vault Leaderboard'}
+              </h3>
+            </div>
+            <span className="font-mono text-[10px] text-[#8ACB88]">TOP 6</span>
+          </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <ol className="mt-3.5 space-y-2">
+            {leaderboard.map((entry, idx) => (
+              <li
+                key={entry.id}
+                className={[
+                  'flex items-center justify-between gap-2 rounded-xl border px-3 py-2 font-mono text-xs',
+                  idx === 0
+                    ? 'border-[#FFBF46]/70 bg-[#FFBF46]/15 text-[#FFBF46]'
+                    : 'border-[#648381]/35 bg-[#121318] text-[#E4FDE1]',
+                ].join(' ')}
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className={[
+                      'flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-extrabold',
+                      idx === 0
+                        ? 'bg-[#FFBF46] text-[#26262C]'
+                        : idx === 1
+                          ? 'bg-[#8ACB88] text-[#26262C]'
+                          : 'bg-[#648381]/40 text-[#E4FDE1]',
+                    ].join(' ')}
+                  >
+                    #{idx + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-bold">{entry.name}</p>
+                    <p className="text-[9px] tracking-wider text-[#A9C0BE]">{entry.rank}</p>
+                  </div>
+                </div>
+                <span className="shrink-0 font-extrabold text-[#8ACB88]">
+                  {entry.score} <span className="text-[10px] opacity-70">PTS</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {/* Compact Stamp Reactions */}
+        <div className="border-t border-[#648381]/30 pt-4">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#648381]">
+            {lang === 'id' ? 'Tinggalkan Stempel Reaksi' : 'Leave a Reaction Stamp'}
+          </p>
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
             {[
-              { key: 'fire', icon: '🔥', label: 'Fire Design' },
-              { key: 'genius', icon: '⚡', label: 'Genius Egg' },
-              { key: 'hire', icon: '🚀', label: 'Collab Ready' },
+              { key: 'fire', icon: '🔥', label: 'Fire' },
+              { key: 'genius', icon: '⚡', label: 'Genius' },
+              { key: 'hire', icon: '🚀', label: 'Collab' },
               { key: 'respect', icon: '💚', label: 'Respect' },
             ].map((item) => (
               <button
@@ -241,11 +361,11 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
                 type="button"
                 onClick={() => handleStamp(item.key, item.label)}
                 className={[
-                  'flex cursor-pointer items-center justify-between rounded-xl border border-[#648381]/50 bg-[#121318] px-3 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-[#FFBF46]',
+                  'flex cursor-pointer items-center justify-between rounded-xl border border-[#648381]/50 bg-[#121318] px-3 py-2 text-left transition-all hover:-translate-y-0.5 hover:border-[#FFBF46]',
                   stampedKey === item.key ? 'scale-95 border-[#FFBF46] bg-[#FFBF46]/20' : '',
                 ].join(' ')}
               >
-                <span className="flex items-center gap-2 text-xs font-bold text-[#E4FDE1]">
+                <span className="flex items-center gap-1.5 text-xs font-bold text-[#E4FDE1]">
                   <span>{item.icon}</span>
                   <span>{item.label}</span>
                 </span>
@@ -255,26 +375,6 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
               </button>
             ))}
           </div>
-        </div>
-
-        {/* VIP Direct Message Card */}
-        <div className="rounded-xl border border-dashed border-[#FFBF46]/60 bg-[#FFBF46]/10 p-4">
-          <p className="font-mono text-[10px] font-extrabold tracking-widest text-[#FFBF46]">
-            VIP PASS // DIRECT LINE
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-[#E4FDE1]">
-            {lang === 'id'
-              ? 'Nemuin halaman rahasia ini? Kirim email VIP langsung ke Zakim dengan subjek khusus!'
-              : 'Found this secret room? Send Zakim a VIP email with a pre-filled Easter Egg subject!'}
-          </p>
-          <a
-            href={vipMailto}
-            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#8ACB88] px-3.5 py-2 font-mono text-xs font-extrabold text-[#26262C] transition-colors hover:bg-[#FFBF46]"
-          >
-            <MailIcon className="h-4 w-4" />
-            <span>{lang === 'id' ? 'Kirim Email VIP ke Zakim' : 'Send VIP Email to Zakim'}</span>
-            <ArrowUpRightIcon className="h-3.5 w-3.5" />
-          </a>
         </div>
       </section>
     </div>
