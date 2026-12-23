@@ -178,35 +178,34 @@ export default function App() {
       {/* SECTION 1: EDITORIAL STUDIO SHEET (Inspired by Kevin Luna Reference) */}
       <main id="sheet" className="mx-auto max-w-6xl px-5 pb-12 pt-8 sm:px-8 sm:pt-12">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-10">
-          {/* LEFT COLUMN: Cutout / Sticker Portrait */}
+          {/* LEFT COLUMN: Free-Floating Cutout Portrait (No Box, Organic Sticker Outline!) */}
           <Reveal variant="left" className="relative lg:col-span-4">
-            <div className="relative mx-auto max-w-sm lg:mx-0">
-              {/* Sticker-framed 3:4 Portrait */}
-              <div className="sticker-frame relative aspect-[3/4] overflow-hidden rounded-2xl border-[3px] border-[#26262C] bg-[#648381] dark:border-[#E4FDE1]">
+            <div className="relative mx-auto flex max-w-sm flex-col items-center lg:mx-0">
+              {/* Transparent PNG Cutout with Organic Sunflower Gold Silhouette Outline */}
+              <div className="relative w-full">
                 <img
                   src={PROFILE.photo}
                   alt="Zaki Mirza Victory (Zakim)"
-                  className="h-full w-full object-cover object-[64%_16%] scale-[1.13] transition-transform duration-500 hover:scale-[1.17]"
+                  className="cutout-sticker mx-auto w-full max-w-[340px] select-none object-contain transition-transform duration-500 ease-out hover:scale-[1.03] lg:max-w-none"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#26262C]/70 via-transparent to-transparent" />
 
                 {/* Bottom-left Stacked Wordmark (like "kev luna / design studio") */}
-                <div className="absolute bottom-4 left-4 text-white">
-                  <p className="font-[family-name:var(--font-display)] text-2xl font-bold leading-none tracking-tight">
+                <div className="pointer-events-none absolute bottom-3 left-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] sm:left-3">
+                  <p className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none tracking-tight text-white">
                     zakim
                   </p>
-                  <p className="font-[family-name:var(--font-display)] text-lg font-bold leading-none text-[#FFBF46]">
+                  <p className="font-[family-name:var(--font-display)] text-xl font-bold leading-none text-[#FFBF46]">
                     victory
                   </p>
-                  <p className="mt-1 font-mono text-[10px] tracking-widest text-[#E4FDE1]/90 uppercase">
+                  <p className="mt-1 font-mono text-[10px] font-bold tracking-widest text-[#E4FDE1] uppercase">
                     {t.hero.studioSub}
                   </p>
                 </div>
-              </div>
 
-              {/* Tilted "MADE BY ZAKIM" Stamp (like "HECHO POR KEV") */}
-              <div className="stamp-box absolute -bottom-4 -right-2 rotate-[-3deg] border-2 border-[#26262C] bg-[#FAFDF9] px-3.5 py-1.5 font-mono text-xs font-bold tracking-widest text-[#26262C] dark:border-[#FFBF46] dark:bg-[#24242B] dark:text-[#FFBF46]">
-                {t.hero.madeBy}
+                {/* Tilted "DIBUAT OLEH ZAKIM" Stamp (like "HECHO POR KEV") */}
+                <div className="stamp-box absolute bottom-6 -right-1 rotate-[-3deg] border-2 border-[#26262C] bg-[#FAFDF9] px-3 py-1 font-mono text-[11px] font-bold tracking-widest text-[#26262C] sm:-right-4 dark:border-[#FFBF46] dark:bg-[#24242B] dark:text-[#FFBF46]">
+                  {t.hero.madeBy}
+                </div>
               </div>
             </div>
           </Reveal>

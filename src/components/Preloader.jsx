@@ -19,7 +19,7 @@ export default function Preloader({ t, onDone }) {
     let imageReady = false;
 
     const img = new Image();
-    img.src = '/zakim-image.jpeg';
+    img.src = '/zakim-cutout.png';
     if (img.complete) {
       imageReady = true;
     } else {

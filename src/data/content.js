@@ -2,7 +2,7 @@ export const PROFILE = {
   fullName: 'Zaki Mirza Victory',
   nickname: 'Zakim',
   email: 'zakimirzavictory@gmail.com',
-  photo: '/zakim-image.jpeg',
+  photo: '/zakim-cutout.png',
   location: {
     city: 'MADIUN',
     region: 'EAST JAVA, ID',
