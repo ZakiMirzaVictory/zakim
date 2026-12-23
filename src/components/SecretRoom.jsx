@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckIcon, CopyIcon, SparklesIcon } from './Icons';
+import SecretPlayground from './SecretPlayground';
 
 const COMMANDS = {
   help: [
@@ -598,9 +599,16 @@ export default function SecretRoom({ lang, onClose }) {
                 autoFocus
                 className="flex-1 bg-transparent text-[#E4FDE1] placeholder-[#648381] outline-none"
               />
-            </form>
+              </form>
           </div>
         </div>
+
+        {/* BOTTOM PLAYGROUND: Reflex Mini-Game + Secret Stamp Wall + VIP Pass */}
+        <SecretPlayground
+          lang={lang}
+          onBurst={() => setBurstSignal((n) => n + 1)}
+          onLog={(msg) => setLines((prev) => [...prev, msg])}
+        />
       </div>
     </div>
   );
