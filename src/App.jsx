@@ -15,7 +15,11 @@ import {
 } from './components/Icons';
 import Preloader from './components/Preloader';
 import Reveal from './components/Reveal';
+import SecretRoom from './components/SecretRoom';
 import { CONTENT, POLAROID_PHOTOS, PROFILE, REPOS, TOOL_TILES } from './data/content';
+
+// Secret Polaroid click sequence: 01 (Haflah) -> 03 (PKKMB) -> 05 (PNM Stage) -> 02 (Graduation)
+const SECRET_COMBO = [1, 3, 5, 2];
 
 function useWibTime() {
   const [time, setTime] = useState('');
@@ -55,8 +59,37 @@ export default function App() {
 
   const [copied, setCopied] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
+  const [comboProgress, setComboProgress] = useState([]);
+  const [secretOpen, setSecretOpen] = useState(false);
+  const [lastClickedIdx, setLastClickedIdx] = useState(null);
   const wibTime = useWibTime();
   const t = CONTENT[lang];
+
+  useEffect(() => {
+    if (comboProgress.length === 0) return;
+    const resetTimer = setTimeout(() => setComboProgress([]), 6000);
+    return () => clearTimeout(resetTimer);
+  }, [comboProgress]);
+
+  const handlePolaroidClick = (photoNumber) => {
+    setLastClickedIdx(photoNumber);
+    setTimeout(() => setLastClickedIdx(null), 260);
+
+    const expected = SECRET_COMBO[comboProgress.length];
+    if (photoNumber === expected) {
+      const next = [...comboProgress, photoNumber];
+      if (next.length === SECRET_COMBO.length) {
+        setComboProgress([]);
+        setSecretOpen(true);
+      } else {
+        setComboProgress(next);
+      }
+    } else if (photoNumber === SECRET_COMBO[0]) {
+      setComboProgress([photoNumber]);
+    } else {
+      setComboProgress([]);
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -111,6 +144,7 @@ export default function App() {
   return (
     <div className="relative min-h-screen bg-[#E4FDE1] bg-graph-paper text-[#26262C] selection:bg-[#FFBF46] selection:text-[#26262C] dark:bg-[#24242B] dark:text-[#E4FDE1]">
       {loading && <Preloader t={t.loader} onDone={() => setLoading(false)} />}
+      {secretOpen && <SecretRoom lang={lang} onClose={() => setSecretOpen(false)} />}
 
       {/* Floating Editorial Masthead Top Bar */}
       <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
@@ -491,35 +525,51 @@ export default function App() {
           </div>
         </div>
 
-        {/* FULL-WIDTH 5-PHOTO POLAROID STRIP (Zero empty gaps, sharp editorial captions) */}
+        {/* FULL-WIDTH 5-PHOTO POLAROID STRIP (Zero empty gaps, sharp editorial captions, secret Easter Egg combo!) */}
         <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {POLAROID_PHOTOS.map((photo, idx) => (
-            <Reveal
-              key={photo.src}
-              variant="pop"
-              delay={idx * 90}
-              className={idx === 4 ? 'col-span-2 mx-auto w-full max-w-[240px] sm:col-span-1 sm:max-w-none' : ''}
-            >
-              <figure
-                className={[
-                  'polaroid-shadow relative rounded-sm bg-[#FAFDF9] p-2 pb-3.5 transition-all duration-300 ease-out hover:z-20 hover:scale-105 dark:bg-[#F3F6F1]',
-                  photo.tilt,
-                ].join(' ')}
+          {POLAROID_PHOTOS.map((photo, idx) => {
+            const photoNumber = idx + 1;
+            const isMatched = comboProgress.includes(photoNumber);
+            const isJustClicked = lastClickedIdx === photoNumber;
+            return (
+              <Reveal
+                key={photo.src}
+                variant="pop"
+                delay={idx * 90}
+                className={idx === 4 ? 'col-span-2 mx-auto w-full max-w-[240px] sm:col-span-1 sm:max-w-none' : ''}
               >
-                <div className="aspect-[4/4.3] w-full overflow-hidden bg-[#575761]/20">
-                  <img
-                    src={photo.src}
-                    alt={photo.alt}
-                    loading="lazy"
-                    className={`h-full w-full object-cover ${photo.objectPosition}`}
-                  />
-                </div>
-                <figcaption className="mt-2.5 text-center font-mono text-[10px] font-bold uppercase tracking-widest text-[#26262C]">
-                  {photo.caption}
-                </figcaption>
-              </figure>
-            </Reveal>
-          ))}
+                <figure
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => handlePolaroidClick(photoNumber)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handlePolaroidClick(photoNumber);
+                    }
+                  }}
+                  className={[
+                    'polaroid-shadow relative cursor-pointer select-none rounded-sm bg-[#FAFDF9] p-2 pb-3.5 transition-all duration-300 ease-out hover:z-20 hover:scale-105 active:scale-95 dark:bg-[#F3F6F1]',
+                    isMatched ? 'ring-2 ring-[#FFBF46]' : '',
+                    isJustClicked ? 'scale-95' : '',
+                    photo.tilt,
+                  ].join(' ')}
+                >
+                  <div className="aspect-[4/4.3] w-full overflow-hidden bg-[#575761]/20">
+                    <img
+                      src={photo.src}
+                      alt={photo.alt}
+                      loading="lazy"
+                      className={`h-full w-full object-cover ${photo.objectPosition}`}
+                    />
+                  </div>
+                  <figcaption className="mt-2.5 text-center font-mono text-[10px] font-bold uppercase tracking-widest text-[#26262C]">
+                    {photo.caption}
+                  </figcaption>
+                </figure>
+              </Reveal>
+            );
+          })}
         </div>
       </main>
 
