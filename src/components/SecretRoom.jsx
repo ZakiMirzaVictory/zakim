@@ -84,7 +84,7 @@ const COMMANDS = {
 };
 
 const QUOTES = [
-  '"The more u larp, the less u larp."',
+  '"The more u larp, the less u larp." — Zakim',
   '"First, solve the problem. Then, write the code." — John Johnson',
   '"Simplicity is the soul of efficiency." — Austin Freeman',
   '"Make it work, make it right, make it fast." — Kent Beck',
