@@ -400,32 +400,38 @@ export default function App() {
                 </div>
               </Reveal>
             </div>
-            {/* 3 TILTED REAL POLAROID PHOTOS (Directly under the 3-column info, just like reference!) */}
-            <div className="mt-10 grid grid-cols-1 gap-6 px-2 sm:grid-cols-3 sm:gap-4 sm:px-0">
-              {POLAROID_PHOTOS.map((photo, idx) => (
-                <Reveal key={photo.src} variant="pop" delay={idx * 130}>
-                  <figure
-                    className={[
-                      'polaroid-shadow relative rounded-sm bg-[#FAFDF9] p-2.5 pb-4 transition-all duration-300 ease-out hover:z-20 hover:scale-105 dark:bg-[#F3F6F1]',
-                      photo.tilt,
-                    ].join(' ')}
-                  >
-                    <div className="aspect-[4/4.2] w-full overflow-hidden bg-[#575761]/20">
-                      <img
-                        src={photo.src}
-                        alt={photo.alt}
-                        loading="lazy"
-                        className={`h-full w-full object-cover ${photo.objectPosition}`}
-                      />
-                    </div>
-                    <figcaption className="mt-2.5 text-center font-[family-name:var(--font-hand)] text-2xl font-bold leading-none text-[#26262C]">
-                      {photo.caption}
-                    </figcaption>
-                  </figure>
-                </Reveal>
-              ))}
-            </div>
           </div>
+        </div>
+
+        {/* FULL-WIDTH 5-PHOTO POLAROID STRIP (Zero empty gaps, sharp editorial captions) */}
+        <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {POLAROID_PHOTOS.map((photo, idx) => (
+            <Reveal
+              key={photo.src}
+              variant="pop"
+              delay={idx * 90}
+              className={idx === 4 ? 'col-span-2 mx-auto w-full max-w-[240px] sm:col-span-1 sm:max-w-none' : ''}
+            >
+              <figure
+                className={[
+                  'polaroid-shadow relative rounded-sm bg-[#FAFDF9] p-2 pb-3.5 transition-all duration-300 ease-out hover:z-20 hover:scale-105 dark:bg-[#F3F6F1]',
+                  photo.tilt,
+                ].join(' ')}
+              >
+                <div className="aspect-[4/4.3] w-full overflow-hidden bg-[#575761]/20">
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    loading="lazy"
+                    className={`h-full w-full object-cover ${photo.objectPosition}`}
+                  />
+                </div>
+                <figcaption className="mt-2.5 text-center font-mono text-[10px] font-bold uppercase tracking-widest text-[#26262C]">
+                  {photo.caption}
+                </figcaption>
+              </figure>
+            </Reveal>
+          ))}
         </div>
       </main>
 

@@ -139,8 +139,8 @@ export default function HorizontalShowcase({ lang, t, profile, repos }) {
             </div>
 
             <div className="mt-6 flex items-center justify-between border-t border-[#648381]/25 pt-4">
-              <span className="font-[family-name:var(--font-hand)] text-2xl font-bold text-[#648381] dark:text-[#FFBF46]">
-                proud moment! ★
+              <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#648381] dark:text-[#FFBF46]">
+                SNBP · 2025
               </span>
               <a
                 href={profile.articleUrl}

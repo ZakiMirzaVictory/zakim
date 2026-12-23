@@ -23,23 +23,37 @@ export const POLAROID_PHOTOS = [
   {
     src: '/zakim-image-tambahan.jpeg',
     alt: 'Zakim on stage at Politeknik Negeri Madiun',
-    caption: 'on stage <3',
+    caption: '01 · PNM STAGE',
     objectPosition: 'object-[50%_18%]',
-    tilt: '-rotate-3 md:-rotate-6 hover:rotate-0',
+    tilt: '-rotate-2 hover:rotate-0',
   },
   {
-    src: '/zakim-image-tambahan2.jpeg',
+    src: '/zakim-image-tambahan-2.jpeg',
     alt: 'Zakim in TRPL Politeknik Negeri Madiun uniform',
-    caption: 'trpl days',
+    caption: '02 · TRPL PNM',
     objectPosition: 'object-[64%_16%]',
-    tilt: 'rotate-2 hover:rotate-0',
+    tilt: 'rotate-1 hover:rotate-0',
   },
   {
     src: '/zakim-image-tambahan-3.jpeg',
     alt: 'Zakim graduation moment at MA Al-Islam Joresan',
-    caption: 'grad day ★',
+    caption: '03 · GRADUATION',
     objectPosition: 'object-[56%_20%]',
-    tilt: '-rotate-2 md:-rotate-3 hover:rotate-0',
+    tilt: '-rotate-1 hover:rotate-0',
+  },
+  {
+    src: '/zakim-image-tambahan-4.jpeg',
+    alt: 'Zakim PKKMB 2025 Politeknik Negeri Madiun',
+    caption: "04 · PKKMB '25",
+    objectPosition: 'object-[42%_18%]',
+    tilt: 'rotate-2 hover:rotate-0',
+  },
+  {
+    src: '/zakim-image-tambahan-5.jpeg',
+    alt: 'Zakim Haflah at MA Al-Islam Joresan',
+    caption: "05 · HAFLAH '25",
+    objectPosition: 'object-[50%_22%]',
+    tilt: '-rotate-2 hover:rotate-0',
   },
 ];
 
@@ -60,7 +74,7 @@ export const REPOS = [
     id: '02',
     name: 'pemrograman-berbasis-web',
     tag: 'HTML / WEB',
-    caption: 'web basics <3',
+    caption: 'web fundamentals',
     accent: '#8ACB88',
     url: 'https://github.com/ZakiMirzaVictory/pemrograman-berbasis-web',
     desc: {
