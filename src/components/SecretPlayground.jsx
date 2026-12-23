@@ -56,6 +56,23 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
   const [stampedKey, setStampedKey] = useState(null);
 
   const stepRef = useRef(0);
+  const scoreRef = useRef(0);
+  const highScoreRef = useRef(highScore);
+  const onBurstRef = useRef(onBurst);
+  const onLogRef = useRef(onLog);
+
+  useEffect(() => {
+    scoreRef.current = score;
+  }, [score]);
+
+  useEffect(() => {
+    highScoreRef.current = highScore;
+  }, [highScore]);
+
+  useEffect(() => {
+    onBurstRef.current = onBurst;
+    onLogRef.current = onLog;
+  }, [onBurst, onLog]);
 
   const spawnTile = (prevIdx) => {
     stepRef.current += 1;
@@ -65,34 +82,36 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
     setActiveCell({ idx: next, golden });
   };
 
-  // Countdown timer
+  // Rock-solid 1s countdown interval (never reset by score clicks or parent re-renders)
   useEffect(() => {
     if (!playing) return;
-    const timer = setTimeout(() => {
+    const interval = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
+          clearInterval(interval);
           setPlaying(false);
           setActiveCell({ idx: -1, golden: false });
           setFinished(true);
-          if (score > highScore) {
-            setHighScore(score);
+          const finalScore = scoreRef.current;
+          if (finalScore > highScoreRef.current) {
+            setHighScore(finalScore);
             try {
-              localStorage.setItem('zakim-vault-highscore', String(score));
+              localStorage.setItem('zakim-vault-highscore', String(finalScore));
             } catch {
               // ignore
             }
-            onBurst?.();
-            onLog?.(`> NEW HIGH SCORE IN COMMIT ARCADE: ${score} PTS!`);
+            onBurstRef.current?.();
+            onLogRef.current?.(`> NEW HIGH SCORE IN COMMIT ARCADE: ${finalScore} PTS!`);
           } else {
-            onLog?.(`> Commit Arcade finished — Score: ${score} PTS.`);
+            onLogRef.current?.(`> Commit Arcade finished — Score: ${finalScore} PTS.`);
           }
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
-    return () => clearTimeout(timer);
-  }, [playing, timeLeft, score, highScore, onBurst, onLog]);
+    return () => clearInterval(interval);
+  }, [playing]);
 
   // Auto-move target every 780ms while playing
   useEffect(() => {
