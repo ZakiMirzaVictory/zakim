@@ -43,13 +43,7 @@ function useWibTime() {
 
 export default function App() {
   const [loading, setLoading] = useState(true);
-  const [lang, setLang] = useState(() => {
-    try {
-      return localStorage.getItem('zakim-lang') || 'id';
-    } catch {
-      return 'id';
-    }
-  });
+  const [lang, setLang] = useState('en');
 
   const [isDark, setIsDark] = useState(() => {
     if (typeof document !== 'undefined') {
@@ -73,11 +67,6 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    try {
-      localStorage.setItem('zakim-lang', lang);
-    } catch {
-      // ignore storage errors
-    }
   }, [lang]);
 
   useEffect(() => {
@@ -137,17 +126,6 @@ export default function App() {
             >
               <button
                 type="button"
-                onClick={() => setLang('id')}
-                className={`cursor-pointer rounded-md px-2 py-0.5 transition-all ${
-                  lang === 'id'
-                    ? 'bg-[#26262C] text-[#E4FDE1] dark:bg-[#FFBF46] dark:text-[#26262C]'
-                    : 'text-[#575761] hover:text-[#26262C] dark:text-[#A9C0BE]'
-                }`}
-              >
-                ID
-              </button>
-              <button
-                type="button"
                 onClick={() => setLang('en')}
                 className={`cursor-pointer rounded-md px-2 py-0.5 transition-all ${
                   lang === 'en'
@@ -156,6 +134,17 @@ export default function App() {
                 }`}
               >
                 EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('id')}
+                className={`cursor-pointer rounded-md px-2 py-0.5 transition-all ${
+                  lang === 'id'
+                    ? 'bg-[#26262C] text-[#E4FDE1] dark:bg-[#FFBF46] dark:text-[#26262C]'
+                    : 'text-[#575761] hover:text-[#26262C] dark:text-[#A9C0BE]'
+                }`}
+              >
+                ID
               </button>
             </div>
 
