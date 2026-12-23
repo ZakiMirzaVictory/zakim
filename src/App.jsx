@@ -53,8 +53,21 @@ export default function App() {
   });
 
   const [copied, setCopied] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
   const wibTime = useWibTime();
   const t = CONTENT[lang];
+
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const total = doc.scrollHeight - window.innerHeight;
+      if (total <= 0) return;
+      setScrollPct(Math.min(100, Math.max(0, (window.scrollY / total) * 100)));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
@@ -90,34 +103,49 @@ export default function App() {
     <div className="relative min-h-screen bg-[#E4FDE1] bg-graph-paper text-[#26262C] selection:bg-[#FFBF46] selection:text-[#26262C] dark:bg-[#24242B] dark:text-[#E4FDE1]">
       {loading && <Preloader t={t.loader} onDone={() => setLoading(false)} />}
 
-      {/* Floating Editorial Top Bar */}
+      {/* Floating Editorial Masthead Top Bar */}
       <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between rounded-2xl border-2 border-[#575761]/40 bg-[#FAFDF9]/85 px-4 py-2 backdrop-blur-md dark:border-[#648381]/45 dark:bg-[#2B2B33]/85">
-          <a
-            href="#sheet"
-            className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-[#26262C] dark:text-[#E4FDE1]"
-          >
-            <span className="h-3 w-3 rounded-sm bg-[#FFBF46] ring-2 ring-[#26262C] dark:ring-[#E4FDE1]" />
-            <span>zakim.</span>
-          </a>
+        <nav className="paper-shadow relative mx-auto flex max-w-6xl items-center justify-between overflow-hidden rounded-2xl border-2 border-[#575761]/50 bg-[#FAFDF9]/90 px-4 py-2.5 backdrop-blur-md dark:border-[#648381]/50 dark:bg-[#2B2B33]/90">
+          {/* Left: Brand + Editorial Edition Pill */}
+          <div className="flex items-center gap-3">
+            <a
+              href="#sheet"
+              className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-[#26262C] dark:text-[#E4FDE1]"
+            >
+              <span className="h-3 w-3 rounded-sm bg-[#FFBF46] ring-2 ring-[#26262C] dark:ring-[#E4FDE1]" />
+              <span>zakim.</span>
+            </a>
+            <span className="hidden h-4 w-px bg-[#575761]/30 sm:block dark:bg-[#648381]/40" />
+            <span className="hidden rounded-md border border-[#575761]/30 bg-[#E4FDE1] px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest text-[#575761] sm:inline-block dark:border-[#648381]/40 dark:bg-[#24242B] dark:text-[#8ACB88]">
+              {t.nav.edition}
+            </span>
+          </div>
 
-          <div className="hidden items-center gap-1 md:flex">
+          {/* Center: Numbered Editorial Navigation */}
+          <div className="hidden items-center gap-1 rounded-xl border border-[#575761]/20 bg-[#E4FDE1]/60 p-1 md:flex dark:border-[#648381]/30 dark:bg-[#24242B]/80">
             {[
-              { href: '#sheet', label: t.nav.sheet },
-              { href: '#showcase', label: t.nav.showcase },
-              { href: '#connect', label: t.nav.connect },
+              { href: '#sheet', num: '01', label: t.nav.sheet },
+              { href: '#showcase', num: '02', label: t.nav.showcase },
+              { href: '#connect', num: '03', label: t.nav.connect },
             ].map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="rounded-lg px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#575761] transition-colors hover:bg-[#8ACB88]/30 hover:text-[#26262C] dark:text-[#B4C8C6] dark:hover:bg-[#648381]/30 dark:hover:text-[#E4FDE1]"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#575761] transition-all hover:bg-[#FFBF46] hover:text-[#26262C] dark:text-[#C4D3D1] dark:hover:bg-[#FFBF46] dark:hover:text-[#26262C]"
               >
-                {item.label}
+                <span className="text-[10px] opacity-60">{item.num}</span>
+                <span>{item.label}</span>
               </a>
             ))}
           </div>
 
+          {/* Right: Live Status + WIB Clock + Lang + Theme */}
           <div className="flex items-center gap-2">
+            <div className="hidden items-center gap-1.5 rounded-lg border border-[#575761]/25 bg-[#8ACB88]/25 px-2.5 py-1 font-mono text-[10px] font-bold text-[#26262C] lg:flex dark:border-[#8ACB88]/30 dark:bg-[#8ACB88]/15 dark:text-[#8ACB88]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#26262C] dark:bg-[#8ACB88]" />
+              <span>{wibTime || t.nav.live}</span>
+            </div>
+
             {/* Bilingual Toggle */}
             <div
               role="group"
@@ -158,16 +186,34 @@ export default function App() {
               {isDark ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
             </button>
           </div>
+
+          {/* Live Scroll Progress Bar along bottom edge */}
+          <div
+            aria-hidden="true"
+            style={{ width: `${scrollPct}%` }}
+            className="pointer-events-none absolute bottom-0 left-0 h-[3px] bg-gradient-to-r from-[#8ACB88] via-[#648381] to-[#FFBF46] transition-[width] duration-75"
+          />
         </nav>
       </header>
 
       {/* SECTION 1: EDITORIAL STUDIO SHEET (Inspired by Kevin Luna Reference) */}
       <main id="sheet" className="mx-auto max-w-6xl px-5 pb-12 pt-8 sm:px-8 sm:pt-12">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-10">
-          {/* LEFT COLUMN: Clean Uncropped Portrait in Editorial Sticker Frame */}
+          {/* LEFT COLUMN: Layered Editorial Portrait + Energetic Studio Vitals */}
           <Reveal variant="left" className="relative lg:col-span-4">
             <div className="relative mx-auto max-w-sm lg:mx-0">
-              <div className="sticker-frame relative aspect-[3/4] overflow-hidden rounded-2xl border-[3px] border-[#26262C] bg-[#575761] dark:border-[#E4FDE1]">
+              {/* Tilted decorative backing paper for tactile collage depth */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-1.5 -rotate-3 rounded-2xl border-2 border-dashed border-[#648381]/60 bg-[#8ACB88]/30 dark:bg-[#8ACB88]/10"
+              />
+
+              {/* Top-left Tilted Washi Tape Badge */}
+              <div className="stamp-box absolute -left-2 -top-3 z-20 -rotate-3 border-2 border-[#26262C] bg-[#8ACB88] px-3 py-0.5 font-mono text-[10px] font-extrabold tracking-widest text-[#26262C]">
+                {t.leftVitals.tape}
+              </div>
+
+              <div className="sticker-frame relative z-10 aspect-[3/4] overflow-hidden rounded-2xl border-[3px] border-[#26262C] bg-[#575761] dark:border-[#E4FDE1]">
                 <img
                   src={PROFILE.photo}
                   alt="Zaki Mirza Victory (Zakim)"
@@ -186,9 +232,71 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Tilted "DIBUAT OLEH ZAKIM" Stamp (like "HECHO POR KEV") */}
-              <div className="stamp-box absolute -bottom-4 -right-2 rotate-[-3deg] border-2 border-[#26262C] bg-[#FAFDF9] px-3.5 py-1.5 font-mono text-xs font-bold tracking-widest text-[#26262C] dark:border-[#FFBF46] dark:bg-[#24242B] dark:text-[#FFBF46]">
+              {/* Tilted "DIBUAT OLEH ZAKIM" Stamp */}
+              <div className="stamp-box absolute -bottom-3 -right-2 z-20 rotate-[-3deg] border-2 border-[#26262C] bg-[#FAFDF9] px-3.5 py-1.5 font-mono text-xs font-bold tracking-widest text-[#26262C] dark:border-[#FFBF46] dark:bg-[#24242B] dark:text-[#FFBF46]">
                 {t.hero.madeBy}
+              </div>
+            </div>
+
+            {/* Energetic Editorial Vitals & Focus Ticket below photo */}
+            <div className="mx-auto mt-8 max-w-sm space-y-3 lg:mx-0">
+              <div className="grid grid-cols-2 gap-3">
+                {/* Stat 1: GitHub Activity + Mini Green Squares */}
+                <a
+                  href={PROFILE.socials.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="paper-shadow group flex flex-col justify-between rounded-xl border-2 border-[#575761]/50 bg-[#FAFDF9] p-3 transition-transform hover:-translate-y-0.5 hover:border-[#26262C] dark:border-[#648381]/50 dark:bg-[#2D2D36] dark:hover:border-[#8ACB88]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[#26262C] dark:text-[#E4FDE1]">
+                      103+
+                    </span>
+                    {/* Mini green contribution squares */}
+                    <div className="grid grid-cols-3 gap-0.5" aria-hidden="true">
+                      <span className="h-2 w-2 rounded-[2px] bg-[#8ACB88]/40" />
+                      <span className="h-2 w-2 rounded-[2px] bg-[#8ACB88]" />
+                      <span className="h-2 w-2 rounded-[2px] bg-[#648381]" />
+                      <span className="h-2 w-2 rounded-[2px] bg-[#8ACB88]" />
+                      <span className="h-2 w-2 rounded-[2px] bg-[#FFBF46]" />
+                      <span className="h-2 w-2 rounded-[2px] bg-[#8ACB88]" />
+                    </div>
+                  </div>
+                  <p className="mt-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#648381] dark:text-[#8ACB88]">
+                    {t.leftVitals.commitsLabel}
+                  </p>
+                </a>
+
+                {/* Stat 2: SNBP Featured Badge */}
+                <a
+                  href="#showcase"
+                  className="paper-shadow group flex flex-col justify-between rounded-xl border-2 border-[#26262C] bg-[#FFBF46] p-3 text-[#26262C] transition-transform hover:-translate-y-0.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-[family-name:var(--font-display)] text-xl font-extrabold">
+                      {t.leftVitals.mediaValue}
+                    </span>
+                    <ArrowUpRightIcon className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </div>
+                  <p className="mt-1.5 font-mono text-[10px] font-extrabold uppercase tracking-wider opacity-80">
+                    {t.leftVitals.mediaLabel}
+                  </p>
+                </a>
+              </div>
+
+              {/* Currently Focused Ticket */}
+              <div className="paper-shadow flex items-center justify-between gap-3 rounded-xl border-2 border-dashed border-[#648381]/60 bg-[#FAFDF9]/90 px-3.5 py-2.5 dark:bg-[#2D2D36]/90">
+                <div className="min-w-0">
+                  <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#648381] dark:text-[#8ACB88]">
+                    {t.leftVitals.nowTag}
+                  </p>
+                  <p className="truncate text-xs font-extrabold text-[#26262C] dark:text-[#E4FDE1]">
+                    {t.leftVitals.nowTitle}
+                  </p>
+                </div>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#26262C] font-mono text-[10px] font-bold text-[#FFBF46] dark:bg-[#FFBF46] dark:text-[#26262C]">
+                  ⚡
+                </span>
               </div>
             </div>
           </Reveal>

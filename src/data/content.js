@@ -130,6 +130,16 @@ export const CONTENT = {
       sheet: 'Profil',
       showcase: 'Galeri',
       connect: 'Kontak',
+      edition: "EDISI '25 · TRPL",
+      live: 'Aktif',
+    },
+    leftVitals: {
+      tape: "TRPL · PNM '25",
+      commitsLabel: 'Kontribusi GitHub',
+      mediaValue: "SNBP '25",
+      mediaLabel: 'Diliput Media',
+      nowTag: 'FOKUS SAAT INI',
+      nowTitle: 'Web & Mobile Dev · TRPL PNM',
     },
     hero: {
       greeting: 'Halo! Gw',
@@ -242,6 +252,16 @@ export const CONTENT = {
       sheet: 'Sheet',
       showcase: 'Showcase',
       connect: 'Connect',
+      edition: "VOL. 01 · TRPL '25",
+      live: 'Available',
+    },
+    leftVitals: {
+      tape: "TRPL · PNM '25",
+      commitsLabel: 'GitHub Commits',
+      mediaValue: "SNBP '25",
+      mediaLabel: 'School Media',
+      nowTag: 'CURRENTLY FOCUSED ON',
+      nowTitle: 'Web & Mobile Dev · TRPL PNM',
     },
     hero: {
       greeting: "Hi! I'm",
