@@ -249,7 +249,7 @@ export const CONTENT = {
       sub: 'Zaki Mirza Victory · TRPL PNM',
     },
     nav: {
-      sheet: 'Sheet',
+      sheet: 'Profile',
       showcase: 'Showcase',
       connect: 'Connect',
       edition: "VOL. 01 · TRPL '25",

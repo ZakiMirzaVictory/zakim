@@ -100,6 +100,14 @@ export default function App() {
     }
   };
 
+  const handleScrollTop = (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  };
+
   return (
     <div className="relative min-h-screen bg-[#E4FDE1] bg-graph-paper text-[#26262C] selection:bg-[#FFBF46] selection:text-[#26262C] dark:bg-[#24242B] dark:text-[#E4FDE1]">
       {loading && <Preloader t={t.loader} onDone={() => setLoading(false)} />}
@@ -110,7 +118,8 @@ export default function App() {
           {/* Left: Brand + Editorial Edition Pill */}
           <div className="flex items-center gap-3">
             <a
-              href="#sheet"
+              href="/"
+              onClick={handleScrollTop}
               className="group/brand flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-[#26262C] dark:text-[#E4FDE1]"
             >
               <img
@@ -130,8 +139,15 @@ export default function App() {
 
           {/* Center: Numbered Editorial Navigation */}
           <div className="hidden items-center gap-1 rounded-xl border border-[#575761]/20 bg-[#E4FDE1]/60 p-1 md:flex dark:border-[#648381]/30 dark:bg-[#24242B]/80">
+            <a
+              href="/"
+              onClick={handleScrollTop}
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#575761] transition-all hover:bg-[#FFBF46] hover:text-[#26262C] dark:text-[#C4D3D1] dark:hover:bg-[#FFBF46] dark:hover:text-[#26262C]"
+            >
+              <span className="text-[10px] opacity-60">01</span>
+              <span>{t.nav.sheet}</span>
+            </a>
             {[
-              { href: '#sheet', num: '01', label: t.nav.sheet },
               { href: '#showcase', num: '02', label: t.nav.showcase },
               { href: '#connect', num: '03', label: t.nav.connect },
             ].map((item) => (
@@ -204,7 +220,7 @@ export default function App() {
       </header>
 
       {/* SECTION 1: EDITORIAL STUDIO SHEET (Inspired by Kevin Luna Reference) */}
-      <main id="sheet" className="mx-auto max-w-6xl px-5 pb-12 pt-8 sm:px-8 sm:pt-12">
+      <main id="profile" className="mx-auto max-w-6xl scroll-mt-24 px-5 pb-12 pt-8 sm:px-8 sm:pt-12">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-10">
           {/* LEFT COLUMN: Layered Editorial Portrait + Energetic Studio Vitals */}
           <Reveal variant="left" className="relative lg:col-span-4">
@@ -516,7 +532,7 @@ export default function App() {
       />
 
       {/* SECTION 3: EDITORIAL POSTCARD CONNECT SECTION (Back to Vertical!) */}
-      <section id="connect" className="mx-auto max-w-6xl px-5 pb-16 pt-12 sm:px-8 sm:pt-20">
+      <section id="connect" className="mx-auto max-w-6xl scroll-mt-24 px-5 pb-16 pt-12 sm:px-8 sm:pt-20">
         <Reveal variant="up">
           <div className="paper-shadow relative overflow-hidden rounded-3xl border-2 border-[#575761] bg-[#FAFDF9] p-7 sm:p-10 dark:border-[#648381] dark:bg-[#2D2D36]">
             {/* Decorative Sunflower Corner Accent */}

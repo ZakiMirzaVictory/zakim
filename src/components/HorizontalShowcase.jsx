@@ -64,7 +64,7 @@ export default function HorizontalShowcase({ lang, t, profile, repos }) {
     <section
       id="showcase"
       ref={sectionRef}
-      className="relative md:h-[290vh]"
+      className="relative scroll-mt-16 md:h-[290vh] md:scroll-mt-0"
     >
       <div className="flex flex-col justify-center py-16 md:sticky md:top-0 md:h-screen md:overflow-hidden md:py-0">
         {/* Top Editorial Track Header */}
