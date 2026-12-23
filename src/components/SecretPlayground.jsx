@@ -30,18 +30,40 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
   const [activeCell, setActiveCell] = useState({ idx: -1, golden: false });
   const [finished, setFinished] = useState(false);
 
-  // Leaderboard with name input
-  const [leaderboard, setLeaderboard] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('zakim-vault-leaderboard') || 'null');
-      if (Array.isArray(saved) && saved.length > 0) return saved;
-    } catch {
-      // ignore
-    }
-    return DEFAULT_LEADERBOARD;
-  });
+  // Leaderboard with global Netlify Blobs sync + local fallback
+  const [leaderboard, setLeaderboard] = useState(DEFAULT_LEADERBOARD);
+  const [lbStatus, setLbStatus] = useState('syncing'); // 'syncing' | 'global' | 'local'
   const [playerName, setPlayerName] = useState('');
+  const [savingScore, setSavingScore] = useState(false);
   const [scoreSaved, setScoreSaved] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/vault-leaderboard', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('non-200'))))
+      .then((data) => {
+        if (!cancelled && Array.isArray(data.leaderboard) && data.leaderboard.length > 0) {
+          setLeaderboard(data.leaderboard);
+          setLbStatus('global');
+          const topScore = data.leaderboard[0]?.score ?? 0;
+          setHighScore((prev) => Math.max(prev, topScore));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLbStatus('local');
+          try {
+            const saved = JSON.parse(localStorage.getItem('zakim-vault-leaderboard') || 'null');
+            if (Array.isArray(saved) && saved.length > 0) setLeaderboard(saved);
+          } catch {
+            // ignore
+          }
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Interactive Secret Stamp Reactions
   const [reactions, setReactions] = useState(() => {
@@ -144,32 +166,52 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
     spawnTile(idx);
   };
 
-  const handleSaveScore = (e) => {
+  const handleSaveScore = async (e) => {
     e.preventDefault();
     const cleaned = playerName.trim().slice(0, 14).toUpperCase();
-    if (!cleaned || scoreSaved) return;
+    if (!cleaned || scoreSaved || savingScore) return;
 
-    const entry = {
+    setSavingScore(true);
+    const localEntry = {
       id: `${cleaned}-${score}-${leaderboard.length}`,
       name: cleaned,
       score,
       rank: getRank(score),
     };
 
-    const updated = [...leaderboard, entry]
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 6);
-
-    setLeaderboard(updated);
-    setScoreSaved(true);
-    setPlayerName('');
     try {
-      localStorage.setItem('zakim-vault-leaderboard', JSON.stringify(updated));
+      const res = await fetch('/api/vault-leaderboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: cleaned, score }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.leaderboard)) {
+          setLeaderboard(data.leaderboard);
+          setLbStatus('global');
+        }
+      } else {
+        throw new Error('fallback');
+      }
     } catch {
-      // ignore
+      const updated = [...leaderboard, localEntry]
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 6);
+      setLeaderboard(updated);
+      try {
+        localStorage.setItem('zakim-vault-leaderboard', JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+    } finally {
+      setSavingScore(false);
+      setScoreSaved(true);
+      setPlayerName('');
+      onBurst?.();
+      onLog?.(`> GLOBAL LEADERBOARD UPDATED: ${cleaned} scored ${score} PTS (${localEntry.rank})!`);
     }
-    onBurst?.();
-    onLog?.(`> LEADERBOARD UPDATED: ${cleaned} scored ${score} PTS (${entry.rank})!`);
   };
 
   const handleStamp = (key, label) => {
@@ -292,10 +334,16 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
             />
             <button
               type="submit"
-              disabled={!playerName.trim()}
+              disabled={!playerName.trim() || savingScore}
               className="cursor-pointer rounded-lg bg-[#8ACB88] px-3.5 py-1.5 font-mono text-xs font-extrabold text-[#26262C] transition-colors hover:bg-[#FFBF46] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {lang === 'id' ? 'Simpan Skor' : 'Save Score'}
+              {savingScore
+                ? lang === 'id'
+                  ? 'Menyimpan...'
+                  : 'Saving...'
+                : lang === 'id'
+                  ? 'Simpan Skor'
+                  : 'Save Score'}
             </button>
           </form>
         )}
@@ -323,7 +371,10 @@ export default function SecretPlayground({ lang, onBurst, onLog }) {
                 {lang === 'id' ? 'Leaderboard Vault' : 'Vault Leaderboard'}
               </h3>
             </div>
-            <span className="font-mono text-[10px] text-[#8ACB88]">TOP 6</span>
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#8ACB88]/40 bg-[#8ACB88]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#8ACB88]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#8ACB88]" />
+              {lbStatus === 'global' ? 'GLOBAL · LIVE' : lbStatus === 'syncing' ? 'SYNCING...' : 'TOP 6'}
+            </span>
           </div>
 
           <ol className="mt-3.5 space-y-2">
