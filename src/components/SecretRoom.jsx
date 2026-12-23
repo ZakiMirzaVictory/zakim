@@ -5,14 +5,29 @@ import SecretPlayground from './SecretPlayground';
 const COMMANDS = {
   help: [
     'Available commands:',
+    '  neofetch — system & dev ASCII spec card',
     '  whoami   — secret developer dossier',
     '  skills   — inspect TRPL tech stats',
+    '  projects — list public GitHub repositories',
+    '  socials  — show GitHub, LinkedIn, IG & email',
     '  story    — from Joresan to Madiun',
-    '  quote    — cycle dev wisdom',
+    '  quote    — cycle dev & life wisdom',
+    '  ping     — check Zakim live status',
+    '  coffee   — brew late-night coding fuel',
     '  party    — launch gold & mint confetti burst',
     '  rain     — toggle live matrix code rain',
     '  clear    — clear terminal screen',
     '  exit     — close secret vault',
+  ],
+  neofetch: [
+    '  ███████╗   zakim@pnm-madiun',
+    '  ╚══███╔╝   --------------------------',
+    '    ███╔╝    OS     : MadiunOS 25.0 LTS',
+    '   ███╔╝     Campus : Politeknik Negeri Madiun',
+    '  ███████╗   Major  : D4 TRPL (Software Eng.)',
+    '  ╚══════╝   Stack  : Py · Kt · Java · JS · React',
+    '             GitHub : 103+ contributions',
+    '             Vault  : UNLOCKED (01-03-05-02-05-01)',
   ],
   whoami: [
     '┌──────────────────────────────────────────┐',
@@ -31,15 +46,45 @@ const COMMANDS = {
     'Kotlin / Mob [███████░░░] 72%',
     'Java         [███████░░░] 75%',
   ],
+  projects: [
+    '[01] pemrograman-berbasis-web   — HTML / Web coursework',
+    '[02] Semt3-Pemrograman-Mobile   — Kotlin / Mobile dev',
+    '[03] tugas-sd                   — Data Structures & Algos',
+    '[04] zakim                      — This editorial portfolio',
+    '> More flagship projects cooking soon...',
+  ],
+  socials: [
+    'GitHub    : https://github.com/ZakiMirzaVictory',
+    'LinkedIn  : https://linkedin.com/in/zaki-mirza-victory-487470383',
+    'Instagram : https://instagram.com/mrzaaav (@mrzaaav)',
+    'Email     : zakimirzavictory@gmail.com',
+  ],
   story: [
     '[2024] Active in Dormitory Organization — Language Division (MA Al-Islam Joresan)',
     '[2025] Featured in school media — Admitted via SNBP 2025 to TRPL PNM',
     '[2025] Survived PKKMB & started building web + mobile apps',
     '[NOW ] 103+ GitHub contributions & crafting this editorial portfolio',
   ],
+  ping: [
+    'PING zakim-porto.netlify.app (Madiun, East Java, ID)...',
+    '64 bytes from zakim: time=12ms — Status: ONLINE & READY TO BUILD',
+  ],
+  coffee: [
+    '      ( (',
+    '       ) )',
+    '    ........',
+    '    |      |]',
+    '    \\      /',
+    "     `----'   Brewing TRPL late-night coding fuel...",
+  ],
+  sudo: [
+    '[sudo] password for visitor: ********',
+    'Nice try! Only Zakim has root privileges in this vault.',
+  ],
 };
 
 const QUOTES = [
+  '"The more u larp, the less u larp."',
   '"First, solve the problem. Then, write the code." — John Johnson',
   '"Simplicity is the soul of efficiency." — Austin Freeman',
   '"Make it work, make it right, make it fast." — Kent Beck',
@@ -551,7 +596,7 @@ export default function SecretRoom({ lang, onClose }) {
 
               {/* Clickable Command Chips */}
               <div className="mb-4 flex flex-wrap gap-1.5">
-                {['whoami', 'skills', 'story', 'quote', 'party', 'rain', 'clear'].map((cmd) => (
+                {['neofetch', 'whoami', 'skills', 'projects', 'socials', 'quote', 'coffee', 'party', 'clear'].map((cmd) => (
                   <button
                     key={cmd}
                     type="button"
