@@ -153,7 +153,7 @@ export default function SecretRoom({ lang, onClose }) {
   const [phase, setPhase] = useState('unlocking');
   const [decryptPct, setDecryptPct] = useState(0);
   const [lines, setLines] = useState([
-    'ACCESS GRANTED // POLAROID SEQUENCE [01 -> 03 -> 05 -> 02] VERIFIED',
+    'ACCESS GRANTED // POLAROID SEQUENCE [01 -> 03 -> 05 -> 02 -> 05 -> 01] VERIFIED',
     'Welcome to ZAKIM_SECRET_VAULT v2.0 — Madiun, ID',
     'Type "help" or click any command chip below. Try "$ party"!',
   ]);
@@ -289,7 +289,7 @@ export default function SecretRoom({ lang, onClose }) {
   };
 
   const handleCopyProof = async () => {
-    const text = "I unlocked Zakim's Secret Vault Easter Egg (01-03-05-02)! https://zakim-porto.netlify.app";
+    const text = "I unlocked Zakim's Secret Vault Easter Egg (01-03-05-02-05-01)! https://zakim-porto.netlify.app";
     try {
       await navigator.clipboard.writeText(text);
       setCopiedProof(true);
@@ -342,7 +342,7 @@ export default function SecretRoom({ lang, onClose }) {
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center px-6">
           <div className="animate-glitch w-full max-w-md rounded-2xl border-2 border-[#FFBF46] bg-[#1A1C23]/95 p-6 text-center shadow-[0_0_50px_rgba(255,191,70,0.25)]">
             <span className="inline-block rounded-md bg-[#FFBF46] px-3 py-0.5 font-mono text-[11px] font-extrabold tracking-widest text-[#26262C]">
-              SEQUENCE [01 · 03 · 05 · 02] VERIFIED
+              SEQUENCE [01 · 03 · 05 · 02 · 05 · 01] VERIFIED
             </span>
             <h2 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-[#E4FDE1]">
               ACCESS GRANTED
@@ -443,7 +443,7 @@ export default function SecretRoom({ lang, onClose }) {
                 <span className="rounded-md bg-[#FFBF46] px-2.5 py-0.5 font-mono text-[10px] font-extrabold tracking-widest text-[#26262C]">
                   EASTER EGG HUNTER
                 </span>
-                <span className="font-mono text-[10px] text-[#8ACB88]">ID#01030502</span>
+                <span className="font-mono text-[10px] text-[#8ACB88]">ID#0103050251</span>
               </div>
 
               {/* Mini Portrait with Animated Scanner Beam */}
@@ -475,8 +475,8 @@ export default function SecretRoom({ lang, onClose }) {
 
               <p className="mt-4 text-xs leading-relaxed text-[#C4D3D1]">
                 {lang === 'id'
-                  ? 'Gokil! Lu berhasil mecahin kombinasi Polaroid rahasia (01 → 03 → 05 → 02). Selamat datang di ruang eksperimen tersembunyi.'
-                  : 'Nice catch! You cracked the secret Polaroid sequence (01 → 03 → 05 → 02). Welcome to the hidden developer vault.'}
+                  ? 'Gokil! Lu berhasil mecahin kombinasi Polaroid rahasia (01 → 03 → 05 → 02 → 05 → 01). Selamat datang di ruang eksperimen tersembunyi.'
+                  : 'Nice catch! You cracked the secret Polaroid sequence (01 → 03 → 05 → 02 → 05 → 01). Welcome to the hidden developer vault.'}
               </p>
 
               <button

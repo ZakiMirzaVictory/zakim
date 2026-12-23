@@ -18,8 +18,8 @@ import Reveal from './components/Reveal';
 import SecretRoom from './components/SecretRoom';
 import { CONTENT, POLAROID_PHOTOS, PROFILE, REPOS, TOOL_TILES } from './data/content';
 
-// Secret Polaroid click sequence: 01 (Haflah) -> 03 (PKKMB) -> 05 (PNM Stage) -> 02 (Graduation)
-const SECRET_COMBO = [1, 3, 5, 2];
+// Secret Polaroid click sequence: 01 -> 03 -> 05 -> 02 -> 05 -> 01
+const SECRET_COMBO = [1, 3, 5, 2, 5, 1];
 
 function useWibTime() {
   const [time, setTime] = useState('');
@@ -67,7 +67,7 @@ export default function App() {
 
   useEffect(() => {
     if (comboProgress.length === 0) return;
-    const resetTimer = setTimeout(() => setComboProgress([]), 6000);
+    const resetTimer = setTimeout(() => setComboProgress([]), 8000);
     return () => clearTimeout(resetTimer);
   }, [comboProgress]);
 
