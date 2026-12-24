@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckIcon, CopyIcon, SparklesIcon } from './Icons';
 import SecretPlayground from './SecretPlayground';
+import SecretSynth from './SecretSynth';
 
 const COMMANDS = {
   help: [
@@ -653,8 +654,15 @@ export default function SecretRoom({ lang, onClose }) {
           </div>
         </div>
 
-        {/* BOTTOM PLAYGROUND: Reflex Mini-Game + Secret Stamp Wall + VIP Pass */}
+        {/* BOTTOM PLAYGROUND: Reflex Mini-Game + Vault Leaderboard */}
         <SecretPlayground
+          lang={lang}
+          onBurst={() => setBurstSignal((n) => n + 1)}
+          onLog={(msg) => setLines((prev) => [...prev, msg])}
+        />
+
+        {/* INTERACTIVE WEB AUDIO LO-FI SYNTH PAD */}
+        <SecretSynth
           lang={lang}
           onBurst={() => setBurstSignal((n) => n + 1)}
           onLog={(msg) => setLines((prev) => [...prev, msg])}
